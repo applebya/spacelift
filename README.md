@@ -18,18 +18,43 @@ pnpm install
 pnpm dev          # http://localhost:5173
 ```
 
-| Script                       | What it does                                               |
-| ---------------------------- | ---------------------------------------------------------- |
-| `pnpm dev`                   | Dev server with HMR                                        |
-| `pnpm build`                 | Typecheck, then build to `dist/`                           |
-| `pnpm serve`                 | Preview the production build                               |
-| `pnpm verify`                | typecheck + lint + format check + tests — what CI runs     |
-| `pnpm test`                  | Vitest in watch mode                                       |
-| `pnpm test:run`              | Vitest once                                                |
-| `pnpm lint` / `pnpm format`  | ESLint (flat config) / Prettier                            |
-| `pnpm check:links`           | Verify every reference in `dist/` resolves                 |
-| `pnpm generate:brand-assets` | Regenerate `public/og-image.jpg` and `public/wordmark.png` |
-| `pnpm deploy`                | Build, then publish `dist/` to the `gh-pages` branch        |
+| Script                       | What it does                                                                  |
+| ---------------------------- | ----------------------------------------------------------------------------- |
+| `pnpm dev`                   | Dev server with HMR                                                           |
+| `pnpm build`                 | Typecheck, then build to `dist/`                                              |
+| `pnpm serve`                 | Preview the production build                                                  |
+| `pnpm typecheck`             | `tsc --noEmit`                                                                |
+| `pnpm test`                  | Vitest in watch mode                                                          |
+| `pnpm test:run`              | Vitest once                                                                   |
+| `pnpm lint`                  | ESLint (flat config), zero warnings allowed                                   |
+| `pnpm format:check`          | Prettier, check only (`pnpm format` writes)                                   |
+| `pnpm verify`                | typecheck + tests + build, then the a11y and perf gates against a preview     |
+| `pnpm a11y`                  | axe-core scan and keyboard sweep of a running preview (default `:4173`)       |
+| `pnpm perf`                  | LCP / CLS / transfer budget on a throttled Pixel 5 against a running preview  |
+| `pnpm check:links`           | Verify every reference in `dist/` resolves                                    |
+| `pnpm generate:brand-assets` | Regenerate `public/og-image.jpg` and `public/wordmark.png`                    |
+| `pnpm run deploy`            | Build, then publish `dist/` to the `gh-pages` branch — see `docs/deploy.md`   |
+
+**`pnpm verify` is not what CI runs**, and neither is a superset of the other.
+`verify` does not lint or check formatting; CI (`.github/workflows/deploy.yml`)
+runs typecheck, lint, format check, tests, a production dependency audit, the
+build and the link check, but not the a11y or perf gates. Before pushing, run
+`pnpm lint && pnpm format:check && pnpm verify`.
+
+`verify` starts its own preview server on port 4173. `a11y` and `perf` do not:
+run `pnpm build && pnpm serve` first, or pass a URL.
+
+### Browser prerequisite
+
+`verify`, `a11y` and `perf` drive Chromium through Playwright, and
+`pnpm install` does not download a browser. Once per machine, and again
+whenever the `playwright` version in `pnpm-lock.yaml` changes:
+
+```sh
+pnpm exec playwright install chromium
+```
+
+Without it they fail at launch with "Executable doesn't exist".
 
 **A first build takes about 50 seconds** because it encodes every image variant
 in AVIF, WebP and JPEG. After that `vite-imagetools` caches by content hash in
@@ -44,6 +69,7 @@ index.html                  document shell; the build injects preload tags into 
 src/
   index.tsx                 mounts the app
   images.ts                 every image asset, declared once, with its display widths
+  sizes.ts                  the `sizes` attribute for each image group
   components/
     App.tsx                 composition root
     Picture.tsx             <picture> renderer, and the CSS image-set() helper
@@ -52,14 +78,20 @@ src/
     ui/                     shared class strings, links, the carousel scroll helper
   styles/fonts.css          self-hosted @font-face plus metric-matched fallbacks
   types/                    ambient declarations for the image pipeline
+  utils/                    class-name helper; campaign/referrer capture for the form
   assets/                   original photographs and fonts
 tools/
   vite-plugin-preload-critical.ts   emits <link rel=preload> for the LCP image and fonts
   generate-social-image.mjs         regenerates the two un-hashed brand assets
   check-links.mjs                   post-build reference checker
+  verify.ts                         runs the a11y and perf gates against its own preview
+  audit-a11y.ts                     axe-core scan plus keyboard sweep
+  measure-perf.ts                   throttled-mobile LCP / CLS / transfer budget
+  deploy.mjs                        publishes dist/ to the gh-pages branch
 public/                     files copied verbatim: icons, robots, sitemap, 404
 infra/cloudflare/           edge configuration — staged, not live
-docs/                       modernization baseline, plan, ADR, results, work log
+docs/                       handoff, deploy notes, modernization records — see Documentation
+STATUS.md                   what is done, what is done-done, and the open decisions
 ```
 
 ### Images
@@ -80,9 +112,13 @@ essentially zero.
 
 Two rules when you touch this:
 
-1. **`sizes` and the generated widths have to agree.** They live next to each
-   other in `src/images.ts` for that reason. If a section's layout changes, both
-   change.
+1. **`sizes` and the generated widths have to agree.** The widths are in
+   `src/images.ts` and the `sizes` strings in `src/sizes.ts` (a separate,
+   import-free module so `vite.config.ts` can read the hero value for the
+   preload tag). If a section's layout changes, both change. `sizes` must state
+   the width the bitmap is _drawn_ at, which for an `object-cover` image
+   cropped into a narrower slot is wider than the slot — the hero and the
+   square galleries are both sized this way.
 2. **Exactly one image is `priority`** — the hero, which is the Largest
    Contentful Paint element. Everything else lazy-loads.
 
@@ -136,7 +172,11 @@ live.
 
 | Document                                                                         |                                                         |
 | -------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| [`STATUS.md`](STATUS.md)                                                         | Done / done-done checklist and the open decisions       |
 | [`docs/session-handoff.md`](docs/session-handoff.md)                             | **Start here** — current state, gotchas, next steps     |
+| [`docs/deploy.md`](docs/deploy.md)                                               | How the site is published, and why pushing does not     |
+| [`docs/showcase-todo.md`](docs/showcase-todo.md)                                 | Follow-ups before the site is showcased                 |
+| [`docs/perf-ceiling.md`](docs/perf-ceiling.md)                                   | Why Lighthouse performance stops at 99                  |
 | [`docs/modernization-baseline.md`](docs/modernization-baseline.md)               | Measured state before the 2026 modernization            |
 | [`docs/modernization-plan.md`](docs/modernization-plan.md)                       | Findings, classified P0–P3                              |
 | [`docs/hosting-architecture-decision.md`](docs/hosting-architecture-decision.md) | Why GitHub Pages + Cloudflare, and not Pages or Workers |

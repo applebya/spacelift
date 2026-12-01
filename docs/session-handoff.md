@@ -1,13 +1,85 @@
 # Session handoff — spacelift.online
 
-**Written:** 2026-09-10 · **Updated:** 2026-09-10 after the SEO + Lighthouse polish block.
-**State:** complete and deployed. Mobile 99/100/100/100, desktop 100/100/100/100.
+**Written:** 2026-09-10 · **Updated:** 2026-12-01 (launch-finishing pass; §0 is current, §1–§2 are the 2026-09-10 record).
+**State:** `main` is deployed. The branch `launch/finish-unfinished` holds fixes that are **not merged, not pushed and not deployed**.
 
-Read this first, then [`modernization-results.md`](./modernization-results.md) for what changed and why.
+Read this first, then [`../STATUS.md`](../STATUS.md) for the checklist and open
+decisions, then [`modernization-results.md`](./modernization-results.md) for
+what changed in the modernization and why.
 
 ---
 
-## 1. Where everything stands
+## 0. Where everything stands — 2026-12-01
+
+|                    |                                                                                              |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `main`             | `f3b0c2e` (2026-10-30), in sync with `origin/main` as of the local refs                      |
+| `gh-pages`         | `e9a273e` = "Deploy f3b0c2e" (2026-10-30) — the live site is `main`                          |
+| Unreleased work    | `launch/finish-unfinished`, local only, branched from `main`                                 |
+| Working tree       | `.missions/clients.md` carries an uncommitted edit that predates this pass; left untouched   |
+| CI                 | Not re-checked on 2026-12-01. The deploy job is gated off and **skipped**, see `deploy.md`   |
+| Lighthouse numbers | Last measured 2026-09-10 / 09-13 (§1, `perf-ceiling.md`). Not re-run since                   |
+
+### What `launch/finish-unfinished` changes
+
+- **Mobile booking path.** The hero shows "Book Your Estimate" on phones
+  (it was hidden below `md`), and `#contact` now has a scroll margin at every
+  width so the "Start Your Spacelift" heading is not cut off on arrival.
+- **Hero and square-gallery sharpness.** `sizes` declared the slot width, but
+  both are 3:2 photographs `object-cover`ed into taller slots, so the bitmap
+  is drawn at 1.5x the slot height/width. See the `sizes` note in §3 and the
+  comments in `src/sizes.ts`. Quality is unchanged at 50.
+- **Lead tracking.** `submit_form` (fired before the request, so it counted
+  failures) is now `form_submit_attempt`; `generate_lead` fires only when
+  formcarry accepts the submission. `click-image-arrow` is
+  `image_arrow_clicked`. **Any GA4 report, audience or key event keyed on the
+  old names has to be re-pointed**, and `generate_lead` should be marked as a
+  key event in GA4 — neither can be done from the repository.
+- **Enquiry source.** `utm_*` parameters and `document.referrer` are captured
+  at page load (`src/utils/attribution.ts`) and sent with the form, so the
+  enquiry email shows where the visitor came from. `referrer` reads `(none)`
+  for direct visits.
+- **Honeypot.** The form sends formcarry's `_gotcha` field from an off-screen,
+  `aria-hidden` input. This replaces the "spam protection: out of scope" line
+  that used to sit in §5; anything stronger (CAPTCHA, rate limiting) is still
+  a product decision.
+- **Process carousel.** Step buttons select on click and focus only. They
+  used to select on hover, which made the carousel jump as the cursor crossed
+  them while scrolling.
+- **Housekeeping.** Manifest description matches the meta description, the
+  gtag comment in `index.html` is accurate, `sitemap.xml` has a `lastmod`.
+
+### The cost of the sharper hero
+
+Correctly sized candidates are larger files. Hero AVIF bytes, before → after:
+
+| Viewport         | Before             | After               |
+| ---------------- | ------------------ | ------------------- |
+| 1440x900, DPR 1  | 960w, 20.5 kB      | 1280w, 33.5 kB      |
+| 1440x900, DPR 2  | 1920w, 70.5 kB     | 2560w, 119.5 kB     |
+| 390x844, DPR 2   | 960w, 20.5 kB      | 1920w, 70.5 kB      |
+| 390x844, DPR 3   | 1280w, 33.5 kB     | 2560w, 119.5 kB     |
+
+On the `tools/measure-perf.ts` profile (Pixel 5, Slow-4G, 4x CPU, analytics
+blocked) total transfer went from 312 kB to 363 kB and LCP from roughly 1.4–1.7 s to
+1.6–2.1 s across repeated runs on a local preview — inside the 2.5 s budget,
+but a real cost, because the preloaded hero shares the link with the bundle.
+Dropping the hero to quality 40 recovers most of the bytes (1920w: 45 kB) but
+is visibly softer on a DPR-1 desktop, which is why it was not done. If that
+LCP margin matters more than phone sharpness, the lever is a separate,
+lower-quality mobile source via `Picture`'s `media` prop — the preload plugin
+would need a matching `media` attribute.
+
+The `max()`/`calc()` syntax in `SIZES.hero` was verified in Chromium only. A
+browser that cannot parse it falls back to `100vw`, which is the old behaviour
+on phones and an over-fetch on desktop — never a broken image.
+
+---
+
+## 1. Where everything stood on 2026-09-10
+
+> Historical. The table below is the state after the SEO + Lighthouse block;
+> §0 has the current refs.
 
 |                                        |                                                                |
 | -------------------------------------- | -------------------------------------------------------------- |
@@ -224,7 +296,13 @@ you a full re-encode of 645 image variants. CI caches this directory explicitly.
 was declared `50vw` and was actually 33 vw between 768–1279 px, because its
 column sits beside a `md:flex-[2] xl:flex-1` sibling. Load the page and measure
 `getBoundingClientRect().width` across viewports before trusting any `sizes`
-string. `SIZES` lives in `src/sizes.ts`, imported by _both_ `src/images.ts` and
+string. **And the slot width is not always the answer**: what `sizes` has to
+state is the width the bitmap is drawn at. A 3:2 photograph `object-cover`ed
+into a portrait or square slot is scaled to the slot's _height_ and cropped at
+the sides, so it is drawn 1.5x wider than a naive width measurement suggests.
+The hero and the square galleries were both under-declared this way until
+2026-12-01 — measure `max(width, height x aspect)`, not `width`. `SIZES` lives
+in `src/sizes.ts`, imported by _both_ `src/images.ts` and
 `vite.config.ts` — the preload's `imagesizes` and the element's `sizes` must be
 identical or the browser preloads one candidate and requests another.
 
@@ -259,7 +337,11 @@ diff -rq "$TMP" dist && echo identical; rm -rf "$TMP"
 ```sh
 unset NODE_OPTIONS         # first, always
 pnpm install
-pnpm verify                # typecheck + lint + format:check + tests — what CI runs
+pnpm exec playwright install chromium   # once per machine; verify/a11y/perf need it
+pnpm lint && pnpm format:check          # CI runs these; `verify` does not
+pnpm verify                # typecheck + tests + build, then a11y + perf against its own preview
+pnpm a11y                  # axe + keyboard sweep; needs `pnpm serve` running (or pass a URL)
+pnpm perf                  # throttled-mobile LCP/CLS/transfer; needs `pnpm serve` running
 pnpm build                 # ~50 s cold, ~1 s warm
 pnpm serve                 # preview the production build
 pnpm check:links           # verify every reference in dist/ resolves
@@ -277,7 +359,7 @@ pnpm generate:brand-assets # regenerate og-image.jpg + wordmark.png
 | **GitHub Pages source**      | **Held** on the legacy `gh-pages` branch. Publish job gated behind a `PAGES_DEPLOY_ENABLED` repo variable so it cannot fail `main`. Releases go out via `pnpm run deploy`.                                                                                                            |
 | **Brand mark**               | Owner chose to keep the existing hairline gold swash after seeing three alternatives mocked at true tab size. Not a bug; do not "improve" it.                                                                                                                                         |
 | **Repo visibility**          | Public, not private as the original brief assumed. Flagged; owner's call.                                                                                                                                                                                                             |
-| Contact-form spam protection | Out of scope — product decision.                                                                                                                                                                                                                                                      |
+| Contact-form spam protection | A honeypot (`_gotcha`) is on `launch/finish-unfinished`. Anything stronger — CAPTCHA, rate limiting — remains a product decision.                                                                                                                                                     |
 | DKIM / DMARC                 | Absent from the zone. Real gap, but an email decision, not a website one.                                                                                                                                                                                                             |
 
 ---
@@ -299,6 +381,16 @@ Not yet performed, if approved later: DNS cutover incl. mail verification
 ---
 
 ## 7. Suggested next-session order
+
+> Updated 2026-12-01. Items 3–5 of the original list are closed: structured
+> data shipped on 2026-09-10 deliberately without address, phone or hours (§2);
+> the watermark and logo ladder were fixed the same day; and the gallery
+> `sizes` were measured and corrected on 2026-12-01. A Google Business Profile
+> was skipped on 2026-09-12 and is listed again as an open decision. What is actually
+> next is in [`../STATUS.md`](../STATUS.md): review and merge
+> `launch/finish-unfinished`, deploy it with `pnpm run deploy`, re-point the
+> GA4 event names, and work through the open decisions. The original list is
+> kept below for the reasoning.
 
 1. `unset NODE_OPTIONS`, `pnpm install`, `pnpm verify` — confirm the baseline is green.
 2. Re-run both Lighthouse profiles and diff against §1. Scores drift as
