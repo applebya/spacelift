@@ -1,12 +1,18 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { Contact } from './Contact'
 
-const fillAndSubmit = async () => {
+const fillAndSubmit = async ({ honeypot = '' } = {}) => {
   const user = userEvent.setup()
-  render(<Contact />)
+  const { container } = render(<Contact />)
 
+  if (honeypot) {
+    await user.type(
+      container.querySelector<HTMLInputElement>('input[name="_gotcha"]')!,
+      honeypot
+    )
+  }
   await user.type(screen.getByLabelText(/^name/i), 'Test Person')
   await user.type(screen.getByLabelText(/^email/i), 'test@example.com')
   await user.type(screen.getByLabelText(/tell us about your space/i), 'Garage')
@@ -54,8 +60,30 @@ describe('<Contact />', () => {
       name: 'Test Person',
       email: 'test@example.com',
       message: 'Garage',
-      referrer: '(none)'
+      referrer: '(none)',
+      _gotcha: ''
     })
+  })
+
+  it('keeps the honeypot away from people and does not count bots as leads', async () => {
+    const fetchMock = respondWith({ code: 200 })
+
+    const { container } = render(<Contact />)
+    const trap = container.querySelector<HTMLInputElement>(
+      'input[name="_gotcha"]'
+    )!
+    expect(trap.closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(trap).toHaveAttribute('tabindex', '-1')
+    expect(trap).toHaveAttribute('autocomplete', 'off')
+    expect(screen.getAllByRole('textbox')).not.toContain(trap)
+    cleanup()
+
+    await fillAndSubmit({ honeypot: 'spam' })
+    await screen.findByText(/thanks for getting in touch/i)
+
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect(JSON.parse(init.body as string)._gotcha).toBe('spam')
+    expect(eventsSent(gtag)).toEqual(['form_submit_attempt'])
   })
 
   it('does not count a lead when the submission is rejected', async () => {
