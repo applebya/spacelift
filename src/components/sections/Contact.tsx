@@ -5,6 +5,7 @@ import { trackEvent } from 'components/analytics'
 import { ButtonLargeSecondary } from 'components/ui/styles'
 import { CONTACT_FORM_ENDPOINT } from 'components/ui/links'
 import { SIZES, contactBg } from 'images'
+import { attribution } from 'utils/attribution'
 
 const fieldClass = 'mt-2 block w-full border border-gray-300 p-2'
 
@@ -33,8 +34,11 @@ export const Contact = () => {
     event.preventDefault()
     event.stopPropagation()
 
-    const formData = { name, email, phone, question, message }
-    trackEvent('submit_form')
+    // The visitor's source rides along so the enquiry email shows where it
+    // came from. Spread first: a form field can never be overwritten by it.
+    const formData = { ...attribution, name, email, phone, question, message }
+    // An attempt, not a lead — this fires whether or not delivery succeeds.
+    trackEvent('form_submit_attempt')
 
     try {
       setError('')
@@ -53,6 +57,9 @@ export const Contact = () => {
 
       if (data.code === 200) {
         setIsSuccess(true)
+        // GA4's recommended event for a captured enquiry. Only sent once the
+        // form service has accepted the submission, so it counts real leads.
+        trackEvent('generate_lead')
       } else {
         setError(data.message ?? 'Something went wrong. Please try again.')
       }
