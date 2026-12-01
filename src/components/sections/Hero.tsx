@@ -69,7 +69,8 @@ export const Hero = () => (
           </ul>
         </div>
 
-        <div className="flex max-w-3xl justify-between gap-8 px-8 pt-4 md:justify-around md:px-12 xl:pl-24">
+        {/* Stacked below `md`: the two labels do not fit side by side on a phone. */}
+        <div className="flex max-w-3xl flex-col justify-between gap-3 px-8 pt-4 md:flex-row md:justify-around md:gap-8 md:px-12 xl:pl-24">
           <a
             href="#about"
             className={`${ButtonLarge} flex-1 font-bold`}
@@ -86,7 +87,7 @@ export const Hero = () => (
           </a>
           <a
             href="#contact"
-            className={`${ButtonLargeSecondary} hidden flex-1 border-0 md:block`}
+            className={`${ButtonLargeSecondary} flex-1 md:block md:border-0`}
             onClick={() => trackEvent('book_estimate_clicked')}
           >
             Book Your Estimate
