@@ -96,7 +96,7 @@ const Gallery = ({ title, description, photos }: Gallery) => {
 
   const scroll = (direction: 'previous' | 'next') => {
     scrollToImage(containerRef.current, direction === 'next' ? 'next' : 'prev')
-    trackEvent('click-image-arrow', { direction, space_type: title })
+    trackEvent('image_arrow_clicked', { direction, space_type: title })
   }
 
   const isFullWidth = !description
