@@ -67,8 +67,12 @@ export const Contact = () => {
     }
   }
 
+  // The heading is pulled up out of the section with a negative margin, so the
+  // anchor needs an offset at every width — not only from `md`, where the fixed
+  // header bar appears. On small screens it also has to clear the menu button
+  // pinned to the top-right corner.
   return (
-    <section id="contact" className="flex md:scroll-mt-32">
+    <section id="contact" className="flex scroll-mt-28 md:scroll-mt-32">
       <div className="relative hidden flex-1 md:flex">
         <Picture
           picture={contactBg}
