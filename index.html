@@ -129,8 +129,10 @@
     <script type="module" src="/src/index.tsx"></script>
 
     <!--
-      Analytics loads after the document body so it never competes with the
-      hero image or the fonts for bandwidth during first paint.
+      Analytics. The loader is `async` and sits at the end of the body, so it
+      never blocks parsing or rendering. That is all the placement buys: the
+      preload scanner still finds it straight away, so it is fetched in
+      parallel with the hero image and the fonts rather than after first paint.
     -->
     <script
       async
