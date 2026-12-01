@@ -241,5 +241,19 @@ describe('<App />', () => {
       expect(steps[0]).toHaveAttribute('aria-pressed', 'true')
       expect(steps[1]).toHaveAttribute('aria-pressed', 'false')
     })
+
+    it('selects on click, not on hover', async () => {
+      const user = userEvent.setup()
+      render(<App />)
+
+      const group = screen.getByRole('group', { name: /process steps/i })
+      const paint = within(group).getByRole('button', { name: /paint/i })
+
+      await user.hover(paint)
+      expect(paint).toHaveAttribute('aria-pressed', 'false')
+
+      await user.click(paint)
+      expect(paint).toHaveAttribute('aria-pressed', 'true')
+    })
   })
 })

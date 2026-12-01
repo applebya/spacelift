@@ -171,7 +171,8 @@ export const TheProcess = () => {
             type="button"
             aria-pressed={selectedIndex === index}
             aria-controls="process-detail"
-            onMouseEnter={() => selectStep(index)}
+            // Click and focus only. Selecting on hover made the carousel jump
+            // whenever the cursor merely crossed a button while scrolling.
             onClick={() => selectStep(index)}
             onFocus={() => selectStep(index)}
             className={`sans-serif flex size-28 flex-1 cursor-pointer flex-col items-center justify-center border border-gray-800 bg-white pb-6 pt-4 text-center text-xs uppercase tracking-wide underline-offset-8 hover:font-bold sm:text-sm sm:tracking-wider sm:hover:underline md:size-36 ${focusRing} ${
