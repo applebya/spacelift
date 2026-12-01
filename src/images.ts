@@ -19,9 +19,10 @@
  *   with hard edges and a large transparent area: AVIF's alpha handling makes it
  *   *larger* than WebP here (81 kB vs 12 kB for the wordmark), so it is not
  *   offered for them.
- * - Widths are chosen from the element's real layout width across the supported
- *   viewport range, doubled once for high-DPR screens. They are not a
- *   combinatorial ladder.
+ * - Widths are chosen from the width the image is really drawn at across the
+ *   supported viewport range, doubled once for high-DPR screens. They are not a
+ *   combinatorial ladder. For an `object-cover` image cropped into a narrower
+ *   slot, the drawn width is larger than the slot width.
  * - EXIF/ICC metadata is dropped by the encoder, which is the default and is
  *   what we want: the originals carry full camera metadata.
  *
@@ -48,7 +49,11 @@ export { SIZES } from 'sizes'
 /* hero                                                                        */
 /* -------------------------------------------------------------------------- */
 
-export { default as hero } from 'assets/hero-1.jpg?format=avif;webp;jpg&w=640;960;1280;1920&quality=50&as=picture'
+// The widths follow the *drawn* width, not the slot: this 3:2 photograph is
+// cropped into a portrait slot, so it is drawn at 1.5x the slot's height (see
+// `SIZES.hero`). That is ~1240px at 1440x900 and ~870px on a 390x844 phone,
+// before device pixel ratio — hence the 2560w rung for 2x laptops and 3x phones.
+export { default as hero } from 'assets/hero-1.jpg?format=avif;webp;jpg&w=640;960;1280;1920;2560&quality=50&as=picture'
 
 /* -------------------------------------------------------------------------- */
 /* brand marks and line art                                                    */
@@ -119,42 +124,48 @@ export { default as contactBg } from 'assets/contact-bg.jpg?format=avif;webp;jpg
 /* galleries                                                                   */
 /* -------------------------------------------------------------------------- */
 
-import homeSpace1 from 'assets/spaces/home-1.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import homeSpace2 from 'assets/spaces/home-2.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import homeSpace3 from 'assets/spaces/home-3.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import homeSpace4 from 'assets/spaces/home-4.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import homeSpace5 from 'assets/spaces/home-5.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import homeSpace6 from 'assets/spaces/home-6.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import homeSpace7 from 'assets/spaces/home-7.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import homeSpace8 from 'assets/spaces/home-8.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
+// From `md` these sit in square slots and are drawn at 720px wide (see
+// `SIZES.gallery`), so a 2x laptop wants 1440w. The 1200w rung is for 3x
+// phones, which draw them at ~390 CSS px: without it they would step up to
+// 1440w for no visible gain. Two originals are narrower than 1440px
+// (real-estate-1 at 1286px, real-estate-3 at 1280px) and stop at 1200w rather
+// than being enlarged.
+import homeSpace1 from 'assets/spaces/home-1.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import homeSpace2 from 'assets/spaces/home-2.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import homeSpace3 from 'assets/spaces/home-3.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import homeSpace4 from 'assets/spaces/home-4.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import homeSpace5 from 'assets/spaces/home-5.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import homeSpace6 from 'assets/spaces/home-6.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import homeSpace7 from 'assets/spaces/home-7.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import homeSpace8 from 'assets/spaces/home-8.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
 
-import businessSpace1 from 'assets/spaces/business-1.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import businessSpace2 from 'assets/spaces/business-2.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
+import businessSpace1 from 'assets/spaces/business-1.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import businessSpace2 from 'assets/spaces/business-2.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
 // This original is stored rotated 90° from how it should be displayed.
-import businessSpace3 from 'assets/spaces/business-3.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&rotate=90&as=picture'
-import businessSpace4 from 'assets/spaces/business-4.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import businessSpace5 from 'assets/spaces/business-5.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import businessSpace6 from 'assets/spaces/business-6.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import businessSpace7 from 'assets/spaces/business-7.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import businessSpace8 from 'assets/spaces/business-8.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
+import businessSpace3 from 'assets/spaces/business-3.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&rotate=90&as=picture'
+import businessSpace4 from 'assets/spaces/business-4.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import businessSpace5 from 'assets/spaces/business-5.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import businessSpace6 from 'assets/spaces/business-6.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import businessSpace7 from 'assets/spaces/business-7.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import businessSpace8 from 'assets/spaces/business-8.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
 
-import realEstateSpace1 from 'assets/spaces/real-estate-1.png?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import realEstateSpace2 from 'assets/spaces/real-estate-2.png?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import realEstateSpace3 from 'assets/spaces/real-estate-3.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import realEstateSpace4 from 'assets/spaces/real-estate-4.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import realEstateSpace5 from 'assets/spaces/real-estate-5.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import realEstateSpace6 from 'assets/spaces/real-estate-6.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import realEstateSpace7 from 'assets/spaces/real-estate-7.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import realEstateSpace8 from 'assets/spaces/real-estate-8.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
+import realEstateSpace1 from 'assets/spaces/real-estate-1.png?format=avif;webp;jpg&w=400;560;800;1200&quality=50&as=picture'
+import realEstateSpace2 from 'assets/spaces/real-estate-2.png?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import realEstateSpace3 from 'assets/spaces/real-estate-3.jpg?format=avif;webp;jpg&w=400;560;800;1200&quality=50&as=picture'
+import realEstateSpace4 from 'assets/spaces/real-estate-4.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import realEstateSpace5 from 'assets/spaces/real-estate-5.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import realEstateSpace6 from 'assets/spaces/real-estate-6.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import realEstateSpace7 from 'assets/spaces/real-estate-7.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import realEstateSpace8 from 'assets/spaces/real-estate-8.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
 
-import storeDisplaysSpace1 from 'assets/spaces/store-displays-1.png?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import storeDisplaysSpace2 from 'assets/spaces/store-displays-2.png?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import storeDisplaysSpace3 from 'assets/spaces/store-displays-3.png?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import storeDisplaysSpace4 from 'assets/spaces/store-displays-4.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import storeDisplaysSpace5 from 'assets/spaces/store-displays-5.png?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import storeDisplaysSpace6 from 'assets/spaces/store-displays-6.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import storeDisplaysSpace7 from 'assets/spaces/store-displays-7.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
-import storeDisplaysSpace8 from 'assets/spaces/store-displays-8.jpg?format=avif;webp;jpg&w=400;560;800;1120&quality=50&as=picture'
+import storeDisplaysSpace1 from 'assets/spaces/store-displays-1.png?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import storeDisplaysSpace2 from 'assets/spaces/store-displays-2.png?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import storeDisplaysSpace3 from 'assets/spaces/store-displays-3.png?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import storeDisplaysSpace4 from 'assets/spaces/store-displays-4.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import storeDisplaysSpace5 from 'assets/spaces/store-displays-5.png?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import storeDisplaysSpace6 from 'assets/spaces/store-displays-6.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import storeDisplaysSpace7 from 'assets/spaces/store-displays-7.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
+import storeDisplaysSpace8 from 'assets/spaces/store-displays-8.jpg?format=avif;webp;jpg&w=400;560;800;1200;1440&quality=50&as=picture'
 
 import anySpace1 from 'assets/spaces/any-space-1.jpg?format=avif;webp;jpg&w=640;960;1280;1920&quality=50&as=picture'
 import anySpace2 from 'assets/spaces/any-space-2.png?format=avif;webp;jpg&w=640;960;1280;1920&quality=50&as=picture'
