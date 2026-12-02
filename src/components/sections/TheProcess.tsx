@@ -160,10 +160,18 @@ export const TheProcess = () => {
         these are. As <button>s they get keyboard activation, the correct role
         and `aria-pressed` state for free.
       */}
+      {/*
+        One row of six needs 6 x 144px plus gaps, which is 1024px: exactly the
+        `lg` breakpoint. From `md` up to there the tiles are 120px with an 8px
+        gap (760px), so the row fits a 768px tablet instead of running the last
+        tile off the right edge.
+        The label stays at its small size until `lg` as well: at 14px with wide
+        tracking, "merchandise" is wider than a 112px tile.
+      */}
       <div
         role="group"
         aria-label="Process steps"
-        className="z-10 mx-auto -mb-18 grid grid-cols-3 gap-1 sm:gap-4 md:grid-cols-6 md:gap-8"
+        className="z-10 mx-auto -mb-18 grid grid-cols-3 gap-1 sm:gap-4 md:grid-cols-6 md:gap-2 lg:gap-8"
       >
         {STEPS.map((step, index) => (
           <button
@@ -175,7 +183,7 @@ export const TheProcess = () => {
             // whenever the cursor merely crossed a button while scrolling.
             onClick={() => selectStep(index)}
             onFocus={() => selectStep(index)}
-            className={`sans-serif flex size-28 flex-1 cursor-pointer flex-col items-center justify-center border border-gray-800 bg-white pb-6 pt-4 text-center text-xs uppercase tracking-wide underline-offset-8 hover:font-bold sm:text-sm sm:tracking-wider sm:hover:underline md:size-36 ${focusRing} ${
+            className={`sans-serif flex size-28 flex-1 cursor-pointer flex-col items-center justify-center border border-gray-800 bg-white pb-6 pt-4 text-center text-xs uppercase tracking-wide underline-offset-8 hover:font-bold sm:hover:underline md:size-[7.5rem] lg:size-36 lg:text-sm lg:tracking-wider ${focusRing} ${
               selectedIndex === index ? 'font-bold underline' : ''
             }`}
           >
@@ -183,7 +191,7 @@ export const TheProcess = () => {
               picture={step.icon}
               alt=""
               sizes="80px"
-              className="w-16 bg-black md:w-20"
+              className="w-16 bg-black lg:w-20"
             />
             <span>{step.id}</span>
           </button>
