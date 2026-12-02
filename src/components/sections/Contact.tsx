@@ -76,11 +76,12 @@ export const Contact = () => {
       } else {
         setError(data.message ?? 'Something went wrong. Please try again.')
       }
-    } catch (caught: unknown) {
+    } catch {
+      // The request never got an answer (offline, blocked, service down), or
+      // the answer was not JSON. The browser's own wording for that is
+      // "Failed to fetch" or "Load failed", which tells a visitor nothing.
       setError(
-        caught instanceof Error
-          ? caught.message
-          : 'An unknown error occurred. Please try again.'
+        'Your message did not send. Check your connection and try again.'
       )
     } finally {
       setIsLoading(false)

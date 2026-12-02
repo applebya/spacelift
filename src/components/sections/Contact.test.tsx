@@ -105,7 +105,10 @@ describe('<Contact />', () => {
 
     await fillAndSubmit()
 
-    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    // Says what happened and what to do, not the browser's "Failed to fetch".
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(/did not send.*try again/i)
+    expect(alert).not.toHaveTextContent(/failed to fetch/i)
     expect(eventsSent(gtag)).toEqual(['form_submit_attempt'])
   })
 })
