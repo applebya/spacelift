@@ -1,8 +1,11 @@
 body {
   font-family: 'Besley', 'Besley Fallback', 'Times New Roman', serif;
 }
-html {
-  scroll-behavior: smooth;
+/* Anchor links glide, unless the visitor has asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 .sans-serif {
