@@ -1,25 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Spacelift • Transforming Spaces</title>
+    <title>
+      Spacelift • Organizing and Staging on Southern Vancouver Island
+    </title>
     <meta
       name="description"
-      content="Spacelift transforms indoor and outdoor spaces across southern Vancouver Island — decluttering, organizing, painting, cleaning, staging and merchandising for homes, businesses and real estate. Book a free estimate."
+      content="Spacelift declutters, organizes, paints, cleans and stages homes, businesses and real estate listings on southern Vancouver Island. Book a free estimate."
     />
     <link rel="canonical" href="https://spacelift.online/" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1"
+    />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Spacelift" />
     <meta property="og:url" content="https://spacelift.online/" />
-    <meta property="og:title" content="Spacelift • Transforming Spaces" />
+    <meta
+      property="og:title"
+      content="Spacelift • Organizing and Staging on Southern Vancouver Island"
+    />
     <meta
       property="og:description"
       content="Decluttering, organizing, painting, cleaning, staging and merchandising for homes, businesses and real estate on southern Vancouver Island."
     />
     <meta property="og:image" content="https://spacelift.online/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
@@ -29,7 +39,10 @@
     <meta property="og:locale" content="en_CA" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Spacelift • Transforming Spaces" />
+    <meta
+      name="twitter:title"
+      content="Spacelift • Organizing and Staging on Southern Vancouver Island"
+    />
     <meta
       name="twitter:description"
       content="Decluttering, organizing, painting, cleaning, staging and merchandising for homes, businesses and real estate on southern Vancouver Island."
@@ -37,6 +50,10 @@
     <meta
       name="twitter:image"
       content="https://spacelift.online/og-image.jpg"
+    />
+    <meta
+      name="twitter:image:alt"
+      content="A bright, styled interior with the Spacelift wordmark"
     />
 
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
@@ -67,6 +84,13 @@
         itself on its own site.
       Both need a real review source (e.g. a Google Business Profile) to be
       done honestly. See docs/session-handoff.md.
+
+      `areaServed` stays one region. The site names no towns, and listing
+      some here would be a claim the page does not make.
+
+      `FAQPage` repeats the questions and answers in
+      src/components/sections/FAQ.tsx word for word. A test compares the two,
+      so change them together.
     -->
     <script type="application/ld+json">
       {
@@ -77,7 +101,7 @@
             "@id": "https://spacelift.online/#business",
             "name": "Spacelift",
             "url": "https://spacelift.online/",
-            "description": "Complete transformation design service for homes, businesses and real estate \u2014 decluttering, organizing, painting, cleaning, staging and merchandising.",
+            "description": "Complete transformation design service for homes, businesses and real estate: decluttering, organizing, painting, cleaning, staging and merchandising.",
             "slogan": "Transforming Spaces",
             "image": "https://spacelift.online/og-image.jpg",
             "logo": "https://spacelift.online/wordmark.png",
@@ -114,6 +138,79 @@
             "name": "Spacelift",
             "inLanguage": "en-CA",
             "publisher": { "@id": "https://spacelift.online/#business" }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://spacelift.online/#faq",
+            "url": "https://spacelift.online/",
+            "inLanguage": "en-CA",
+            "isPartOf": { "@id": "https://spacelift.online/#website" },
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What are the rates for your services?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Every space is different, so we tailor pricing to each project. Many are quoted as one all-inclusive price covering our time and supplies, so you know the full cost from the start. Smaller jobs may suit an hourly rate instead. Either way, we'll recommend the best fit and agree on it together before we begin."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Should I buy boxes, bins or containers?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "These supplies can be costly but necessary. We are happy to work with items you may want to purchase or already have. Alternatively we can provide any needed items, agreed with you up front."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is Spacelift insured, certified and confidential?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Absolutely! Spacelift is fully insured and certified, ensuring top-notch quality and peace of mind for all our clients. All of your information is confidential and secure."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does your company offer moving services?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Unfortunately we do not offer physical moving and loading, but we are able to offer packing and unpacking services."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do I need to be home for the Spacelift process?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No, not usually. Depending on the project scope we may need to spend some time together one-on-one sorting through items."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What happens to all the extra stuff I don't want?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "We will take care of all your unwanted & unneeded items for you. DONATIONS: We will donate to organizations that make a difference in our community. REHOMED & REUSED: Your items can have a second chance and be rehomed and reused in a different project. RECYCLING, GARBAGE & HAULING: We are happy to take it away, and any hauling or dump fees are discussed up front so nothing comes as a surprise."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How long does a typical decluttering and space transformation take?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The time required depends on several factors, including the size of the space, the amount of clutter, and scope of work needed. A smaller project like a closet or pantry, can typically be completed in a few hours to a day. A larger space, such as a bedroom or home office, may take one to two days. Whole-home transformations or business spaces may require several days to a week."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "My back yard isn't working for me, is this a space you could help with?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Any space in any style. From inside to out we will work with any space you need."
+                }
+              }
+            ]
           }
         ]
       }
@@ -123,9 +220,9 @@
       Fonts are self-hosted from /assets and preloaded by the build; the LCP
       hero image is preloaded there too. See tools/vite-plugin-preload-critical.ts.
     -->
-    <script type="module" crossorigin src="/assets/index-BlKYqnHu.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CPC_QAxc.css">
-    <link rel="preload" as="image" type="image/avif" imagesrcset="/assets/hero-1-BA6TnsAd.avif 640w, /assets/hero-1-BjAgixRj.avif 960w, /assets/hero-1-CpEnM3qN.avif 1280w, /assets/hero-1-hHmG1AEm.avif 1920w" imagesizes="(min-width: 1280px) 50vw, (min-width: 768px) 34vw, 100vw" fetchpriority="high">
+    <script type="module" crossorigin src="/assets/index-BIduXHL-.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CvhxGzPF.css">
+    <link rel="preload" as="image" type="image/avif" imagesrcset="/assets/hero-1-BA6TnsAd.avif 640w, /assets/hero-1-BjAgixRj.avif 960w, /assets/hero-1-CpEnM3qN.avif 1280w, /assets/hero-1-hHmG1AEm.avif 1920w, /assets/hero-1-CTXuRfyX.avif 2560w" imagesizes="(min-width: 768px) max(50vw, calc(150vh - 108px), 1068px), max(100vw, calc(150vh - 399px))" fetchpriority="high">
     <link rel="preload" as="font" type="font/woff2" href="/assets/besley-latin-variable-CY-9cTmT.woff2" crossorigin>
     <link rel="preload" as="font" type="font/woff2" href="/assets/lato-latin-400-DXRmO6t1.woff2" crossorigin>
   </head>
@@ -133,8 +230,10 @@
     <div id="root"></div>
 
     <!--
-      Analytics loads after the document body so it never competes with the
-      hero image or the fonts for bandwidth during first paint.
+      Analytics. The loader is `async` and sits at the end of the body, so it
+      never blocks parsing or rendering. That is all the placement buys: the
+      preload scanner still finds it straight away, so it is fetched in
+      parallel with the hero image and the fonts rather than after first paint.
     -->
     <script
       async
