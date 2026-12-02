@@ -76,6 +76,16 @@ export const Header = () => {
   const isMobile = useIsMobile()
   const [menuOpen, setMenuOpen] = useState(false)
 
+  // Escape closes the full-screen menu, as it would any overlay.
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [menuOpen])
+
   const { scrollY } = useScroll()
   const scrollEnd = 310
 
