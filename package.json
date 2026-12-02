@@ -28,6 +28,7 @@
     "generate:brand-assets": "node tools/generate-social-image.mjs",
     "test:run": "vitest run",
     "check:links": "node tools/check-links.mjs dist",
+    "indexnow": "node tools/indexnow.mjs",
     "verify": "pnpm run typecheck && pnpm run test:run && pnpm run build && node --experimental-strip-types tools/verify.ts",
     "perf": "node --experimental-strip-types tools/measure-perf.ts",
     "a11y": "node --experimental-strip-types tools/audit-a11y.ts"
