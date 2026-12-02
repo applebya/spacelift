@@ -189,7 +189,8 @@ export const Header = () => {
             className={`${Button} ml-2 px-4 font-bold`}
             onClick={() => trackEvent('book_estimate_clicked')}
           >
-            <span className="hidden lg:block">Book your</span> Estimate
+            <span className="lg:hidden">Estimate</span>
+            <span className="hidden lg:inline">Need an Estimate?</span>
           </a>
           <SocialLinks className="hidden gap-2 xl:flex" />
         </nav>
@@ -246,7 +247,7 @@ export const Header = () => {
                 trackEvent('book_estimate_clicked')
               }}
             >
-              Book Free Estimate
+              Need an Estimate?
             </a>
             <SocialLinks
               className="flex gap-2"
