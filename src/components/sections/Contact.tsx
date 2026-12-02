@@ -5,6 +5,7 @@ import { trackEvent } from 'components/analytics'
 import { ButtonLargeSecondary } from 'components/ui/styles'
 import { CONTACT_FORM_ENDPOINT } from 'components/ui/links'
 import { SIZES, contactBg } from 'images'
+import { attribution } from 'utils/attribution'
 
 const fieldClass = 'mt-2 block w-full border border-gray-300 p-2'
 
@@ -25,6 +26,8 @@ export const Contact = () => {
   const [phone, setPhone] = useState('')
   const [question, setQuestion] = useState('')
   const [message, setMessage] = useState('')
+  // Honeypot. Nobody can see or reach this field, so a value means a bot.
+  const [gotcha, setGotcha] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
@@ -33,8 +36,21 @@ export const Contact = () => {
     event.preventDefault()
     event.stopPropagation()
 
-    const formData = { name, email, phone, question, message }
-    trackEvent('submit_form')
+    // The visitor's source rides along so the enquiry email shows where it
+    // came from. Spread first: a form field can never be overwritten by it.
+    // `_gotcha` is formcarry's honeypot field: it accepts the request but
+    // discards the submission when the field has a value.
+    const formData = {
+      ...attribution,
+      name,
+      email,
+      phone,
+      question,
+      message,
+      _gotcha: gotcha
+    }
+    // An attempt, not a lead — this fires whether or not delivery succeeds.
+    trackEvent('form_submit_attempt')
 
     try {
       setError('')
@@ -53,22 +69,31 @@ export const Contact = () => {
 
       if (data.code === 200) {
         setIsSuccess(true)
+        // GA4's recommended event for a captured enquiry. Only sent once the
+        // form service has accepted the submission, so it counts real leads —
+        // and not for a tripped honeypot, which is accepted but never delivered.
+        if (!gotcha) trackEvent('generate_lead')
       } else {
         setError(data.message ?? 'Something went wrong. Please try again.')
       }
-    } catch (caught: unknown) {
+    } catch {
+      // The request never got an answer (offline, blocked, service down), or
+      // the answer was not JSON. The browser's own wording for that is
+      // "Failed to fetch" or "Load failed", which tells a visitor nothing.
       setError(
-        caught instanceof Error
-          ? caught.message
-          : 'An unknown error occurred. Please try again.'
+        'Your message did not send. Check your connection and try again.'
       )
     } finally {
       setIsLoading(false)
     }
   }
 
+  // The heading is pulled up out of the section with a negative margin, so the
+  // anchor needs an offset at every width — not only from `md`, where the fixed
+  // header bar appears. On small screens it also has to clear the menu button
+  // pinned to the top-right corner.
   return (
-    <section id="contact" className="flex md:scroll-mt-32">
+    <section id="contact" className="flex scroll-mt-28 md:scroll-mt-32">
       <div className="relative hidden flex-1 md:flex">
         <Picture
           picture={contactBg}
@@ -173,6 +198,29 @@ export const Contact = () => {
                 required
               />
             </label>
+            {/*
+              Honeypot. Positioned off-screen rather than `display: none`,
+              which form-filling bots commonly skip. `aria-hidden` keeps it
+              from assistive technology, `tabIndex={-1}` out of the tab order,
+              and `autoComplete="off"` stops a browser filling it for a real
+              visitor.
+            */}
+            <div
+              aria-hidden="true"
+              className="absolute -left-[9999px] size-px overflow-hidden"
+            >
+              <label>
+                Leave this field empty
+                <input
+                  type="text"
+                  name="_gotcha"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={gotcha}
+                  onChange={(e) => setGotcha(e.target.value)}
+                />
+              </label>
+            </div>
             {error && (
               <p role="alert" className="mt-2 text-sm text-red-600">
                 Error: {error}

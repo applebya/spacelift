@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { imagetools } from 'vite-imagetools'
 
 import { preloadCritical } from './tools/vite-plugin-preload-critical.ts'
+import { sitemap } from './tools/vite-plugin-sitemap.ts'
 // Same constant the rendered <img> uses. The preload's `imagesizes` and the
 // element's `sizes` have to be identical, or the browser preloads one candidate
 // and then requests a different one.
@@ -23,7 +24,9 @@ export default defineConfig({
       lcpImage: 'hero-1',
       lcpSizes: SIZES.hero,
       fonts: ['besley-latin-variable', 'lato-latin-400']
-    })
+    }),
+    // One page, so one URL. `lastmod` is the build date.
+    sitemap({ siteUrl: 'https://spacelift.online', paths: ['/'] })
   ],
   build: {
     // Every asset filename is content-hashed, so these can be served with a

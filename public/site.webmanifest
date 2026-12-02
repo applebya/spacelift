@@ -1,11 +1,12 @@
 {
   "short_name": "Spacelift",
   "name": "Spacelift",
-  "description": "Transform your indoor and outdoor spaces with Spacelift. Our expert team offers professional interior design, painting, staging, packing, and merchandising services for homes, businesses, and real estate.",
+  "description": "Spacelift declutters, organizes, paints, cleans and stages homes, businesses and real estate listings on southern Vancouver Island. Book a free estimate.",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "display": "standalone",
   "orientation": "portrait",
+  "lang": "en-CA",
   "scope": "/",
   "start_url": "/",
   "icons": [
