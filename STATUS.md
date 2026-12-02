@@ -1,14 +1,16 @@
 # Status — spacelift.online
 
-**As of 2026-12-01.** Levels follow `~/dev/.claude/reference/definition-of-done.md`.
+**As of 2026-12-02.** Levels follow `~/dev/.claude/reference/definition-of-done.md`.
 
 **Where it stands: Done.** The site is live and has been since before the 2026
 modernization. It is not yet Done-Done: several go-to-market items cannot be
 confirmed from the repository, and the decisions at the bottom are open.
 
-`main` (`f3b0c2e`) is what is deployed. The branch `launch/finish-unfinished`
-is local only — not merged, not pushed, not deployed. Items that depend on it
-say so.
+`main` (`f3b0c2e`) is what is deployed. Two branches are pushed and not yet
+merged or deployed: `launch/finish-unfinished`, and `launch/seo-qa`, which is
+built on top of it and is the one with an open pull request into `main`.
+Merging that pull request brings in both. Items that depend on a branch say
+so.
 
 ## Done
 
@@ -21,9 +23,12 @@ say so.
       `docs/session-handoff.md`)
 - [x] `<title>` and meta description
 - [x] Open Graph and Twitter card tags
-- [x] Favicon and web manifest
-- [x] `robots.txt` allows indexing
+- [x] Favicon, apple-touch-icon and web manifest: all return 200 with the
+      right content types on production (checked 2026-12-02)
+- [x] `robots.txt` allows indexing and points at the sitemap
 - [x] `sitemap.xml`
+- [x] `http://`, `www.` and `http://www.` all redirect (301) to
+      `https://spacelift.online/` (checked 2026-12-02)
 - [ ] CI/CD publishes on push to `main` — it does not; releases are
       `pnpm run deploy` from a workstation. See the first open decision
 - [ ] `launch/finish-unfinished` reviewed, merged and deployed — on that
@@ -34,6 +39,24 @@ say so.
   - [x] Process steps select on click/focus, not hover
   - [x] Honeypot (`_gotcha`) on the contact form
   - [x] Manifest description, gtag comment and sitemap `lastmod` corrected
+- [ ] `launch/seo-qa` reviewed, merged and deployed. On that branch only,
+      each checked in a headless browser at 1440, 820 and 390 wide against a
+      production build:
+  - [x] Title and description name the service and the area
+  - [x] Robots meta, `lang="en-CA"`, `og:image:type`, `twitter:image:alt`
+  - [x] `FAQPage` structured data, word for word from the FAQ section, with
+        a test that fails if the two drift apart
+  - [x] `sitemap.xml` written by the build with the build date as `lastmod`
+  - [x] IndexNow key file in `public/` and `pnpm run indexnow`. The script
+        has not been run: it needs the key file live first
+  - [x] Nav links clickable at every width. Below about 1330px the wordmark
+        sat over "About" and "The Process" and took their clicks. This is
+        broken on the live site today
+  - [x] Process step tiles fit from 768px to 1023px. On the live site the
+        last tile runs off the right edge at tablet widths
+  - [x] Mobile menu closes on Escape
+  - [x] Anchor links do not smooth-scroll under `prefers-reduced-motion`
+  - [x] A failed enquiry says what to do, not "Failed to fetch"
 - [ ] No Playwright E2E suite in the repo; the browser checks for the branch
       above were run ad hoc and are not committed
 
@@ -52,13 +75,51 @@ say so.
       payload) — on `launch/finish-unfinished`
 - [ ] Booking call to action obvious on mobile — on `launch/finish-unfinished`
 - [ ] Contact form confirmed to deliver, end to end — see open decisions
-- [ ] Google Search Console verified and sitemap submitted — not confirmable
-      from the repository
-- [ ] Bing Webmaster Tools verified — not confirmable from the repository
+- [ ] Google Search Console verified and sitemap submitted. DNS carries a
+      `google-site-verification` TXT record (seen 2026-12-02), so ownership
+      can be verified, but whether a property exists and has the sitemap is
+      only visible inside Search Console. Steps below
+- [ ] Bing Webmaster Tools verified. Nothing for Bing exists yet: no
+      `msvalidate.01` meta tag, no `BingSiteAuth.xml` (404 on production),
+      no Bing TXT or CNAME record. Steps below
 - [ ] Real project photographs in place of stock imagery — see open decisions
 - [ ] Privacy note — see open decisions
 - [ ] Launch promotion on at least two channels — not recorded anywhere in
       the repository
+
+## Search engines: what a person still has to do
+
+None of this can be done from the repository. Do it after `launch/seo-qa`
+is merged and deployed.
+
+**Google Search Console**
+
+1. Sign in at https://search.google.com/search-console with the Google
+   account that created the `google-site-verification` TXT record.
+2. If there is no `spacelift.online` property, add one as a **Domain**
+   property. The TXT record is already in DNS, so it should verify at once.
+   If Google shows a different TXT value, that record belongs to another
+   account: add the new value at GoDaddy alongside the old one.
+3. Sitemaps: submit `https://spacelift.online/sitemap.xml`.
+4. URL inspection: inspect `https://spacelift.online/` and press "Request
+   indexing", so the new title and description are picked up.
+
+**Bing Webmaster Tools**
+
+1. Sign in at https://www.bing.com/webmasters.
+2. Easiest: "Import from Google Search Console", which copies the verified
+   site and its sitemap across with no new tag or record.
+3. Otherwise add the site by hand and verify with the CNAME or TXT record
+   Bing gives you (at GoDaddy; read `infra/cloudflare/dns-inventory.md`
+   first), or with the `msvalidate.01` meta tag, which needs a commit to
+   `index.html` and another deploy. Then submit the sitemap.
+
+**IndexNow** (Bing, Yandex and others; not Google)
+
+After each deploy, once the new build is live, run `pnpm run indexnow`. It
+submits every URL in the live sitemap. `pnpm run indexnow --dry-run` prints
+the request without sending it. The key is the name of the `.txt` file in
+`public/`.
 
 ## Open decisions
 

@@ -28,8 +28,9 @@ nothing.
 So the site serves whatever `tools/deploy.mjs` last pushed to `gh-pages`, and
 a green run on `main` means only that the code verified and built.
 
-_Updated 2026-12-01 from the workflow file. The variable and the Pages source
-live in GitHub settings and were not re-read on that date._
+_Updated 2026-12-01 from the workflow file. Re-read from the GitHub API on
+2026-12-02: Pages is `build_type: legacy`, source `gh-pages` at `/`, and the
+repository has no Actions variables, so `PAGES_DEPLOY_ENABLED` is unset._
 
 Found 2026-09-13: the workflow run for `72263c7` was green while
 `spacelift.online` was still serving a build published on 2026-09-11. The gap
@@ -55,6 +56,17 @@ curl -s https://spacelift.online/ | grep -o 'assets/index-[A-Za-z0-9_-]*\.js'
 
 Pages can take a couple of minutes. Until those match, the change is not live
 regardless of what Actions says.
+
+Once they match, tell the search engines that take IndexNow (Bing, Yandex and
+others; not Google) that the page changed:
+
+```bash
+pnpm run indexnow      # submits every URL in the live sitemap
+```
+
+It reads the sitemap and the key file from the live site, so it fails with a
+clear message if the deploy has not landed yet. `sitemap.xml` itself is
+written by the build, with the build date as `lastmod`.
 
 ## Worth fixing properly
 

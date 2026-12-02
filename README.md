@@ -34,6 +34,7 @@ pnpm dev          # http://localhost:5173
 | `pnpm check:links`           | Verify every reference in `dist/` resolves                                    |
 | `pnpm generate:brand-assets` | Regenerate `public/og-image.jpg` and `public/wordmark.png`                    |
 | `pnpm run deploy`            | Build, then publish `dist/` to the `gh-pages` branch — see `docs/deploy.md`   |
+| `pnpm run indexnow`          | After a deploy: submit the live sitemap's URLs to IndexNow                    |
 
 **`pnpm verify` is not what CI runs**, and neither is a superset of the other.
 `verify` does not lint or check formatting; CI (`.github/workflows/deploy.yml`)
@@ -83,12 +84,14 @@ src/
 tools/
   vite-plugin-preload-critical.ts   emits <link rel=preload> for the LCP image and fonts
   generate-social-image.mjs         regenerates the two un-hashed brand assets
+  vite-plugin-sitemap.ts            writes sitemap.xml with the build date as lastmod
   check-links.mjs                   post-build reference checker
+  indexnow.mjs                      submits the live sitemap's URLs to IndexNow
   verify.ts                         runs the a11y and perf gates against its own preview
   audit-a11y.ts                     axe-core scan plus keyboard sweep
   measure-perf.ts                   throttled-mobile LCP / CLS / transfer budget
   deploy.mjs                        publishes dist/ to the gh-pages branch
-public/                     files copied verbatim: icons, robots, sitemap, 404
+public/                     files copied verbatim: icons, robots, 404, the IndexNow key
 infra/cloudflare/           edge configuration — staged, not live
 docs/                       handoff, deploy notes, modernization records — see Documentation
 STATUS.md                   what is done, what is done-done, and the open decisions
