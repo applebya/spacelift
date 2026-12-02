@@ -144,9 +144,17 @@ export const Header = () => {
           </a>
         </motion.div>
 
+        {/*
+          `relative` lifts the links above the wordmark, which is absolutely
+          positioned and 420px wide at the top of the page: below about 1330px
+          its transparent box reached under "About" and "The Process" and took
+          their clicks. `pointer-events-none` on the bar itself (re-enabled on
+          its children) keeps the wordmark clickable everywhere the bar is
+          empty.
+        */}
         <nav
           aria-label="Primary"
-          className="hidden items-center justify-end gap-5 py-4 text-sm uppercase tracking-wider underline-offset-8 md:flex"
+          className="pointer-events-none relative hidden items-center justify-end gap-5 py-4 text-sm uppercase tracking-wider underline-offset-8 md:flex [&>*]:pointer-events-auto"
         >
           {NAV_LINKS.map((item, index) => (
             <Fragment key={item.href}>
