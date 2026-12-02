@@ -46,11 +46,12 @@ export const Hero = () => (
         </motion.div>
 
         <div className="px-2 py-8 sm:px-8 md:bg-gray-50 md:px-12 lg:pl-12 lg:pr-8 xl:pl-24">
-          <ul className="sans-serif grid max-w-xl grid-cols-2 gap-4 text-gray-500 md:flex md:justify-between md:gap-0">
+          <ul className="sans-serif mx-auto grid w-fit max-w-xl grid-cols-2 gap-x-10 gap-y-4 text-gray-500 md:mx-0 md:flex md:w-auto md:justify-between md:gap-0">
             {AUDIENCES.map((item, index) => (
               <motion.li
                 key={item}
-                className="flex justify-center gap-2 text-xs uppercase tracking-wider lg:gap-2 lg:text-sm"
+                // Below `md` the tick leads, so ticks and labels each line up down the two columns.
+                className="flex flex-row-reverse items-center justify-end gap-2 text-xs uppercase tracking-wider md:flex-row md:justify-center lg:gap-2 lg:text-sm"
                 initial={{ x: -100, opacity: 0 }}
                 animate={{ x: 0, opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.5 + index * 0.25 }}
@@ -87,10 +88,10 @@ export const Hero = () => (
           </a>
           <a
             href="#contact"
-            className={`${ButtonLargeSecondary} flex-1 md:block md:border-0`}
+            className={`${ButtonLargeSecondary} flex-1 font-bold md:block md:border-0`}
             onClick={() => trackEvent('book_estimate_clicked')}
           >
-            Book Your Estimate
+            Need an Estimate?
           </a>
         </div>
       </div>
