@@ -1,11 +1,12 @@
 {
   "short_name": "Spacelift",
   "name": "Spacelift",
-  "description": "Spacelift transforms indoor and outdoor spaces across southern Vancouver Island — decluttering, organizing, painting, cleaning, staging and merchandising for homes, businesses and real estate. Book a free estimate.",
+  "description": "Spacelift declutters, organizes, paints, cleans and stages homes, businesses and real estate listings on southern Vancouver Island. Book a free estimate.",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "display": "standalone",
   "orientation": "portrait",
+  "lang": "en-CA",
   "scope": "/",
   "start_url": "/",
   "icons": [
