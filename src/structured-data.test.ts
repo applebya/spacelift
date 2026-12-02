@@ -29,7 +29,8 @@ describe('structured data', () => {
   it('is valid JSON-LD describing the business and the site', () => {
     expect(graph.map((node) => node['@type'])).toEqual([
       'ProfessionalService',
-      'WebSite'
+      'WebSite',
+      'FAQPage'
     ])
   })
 

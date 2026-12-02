@@ -67,6 +67,13 @@
         itself on its own site.
       Both need a real review source (e.g. a Google Business Profile) to be
       done honestly. See docs/session-handoff.md.
+
+      `areaServed` stays one region. The site names no towns, and listing
+      some here would be a claim the page does not make.
+
+      `FAQPage` repeats the questions and answers in
+      src/components/sections/FAQ.tsx word for word. A test compares the two,
+      so change them together.
     -->
     <script type="application/ld+json">
       {
@@ -114,6 +121,79 @@
             "name": "Spacelift",
             "inLanguage": "en-CA",
             "publisher": { "@id": "https://spacelift.online/#business" }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://spacelift.online/#faq",
+            "url": "https://spacelift.online/",
+            "inLanguage": "en-CA",
+            "isPartOf": { "@id": "https://spacelift.online/#website" },
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What are the rates for your services?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Every space is different, so we tailor pricing to each project. Many are quoted as one all-inclusive price covering our time and supplies, so you know the full cost from the start. Smaller jobs may suit an hourly rate instead. Either way, we'll recommend the best fit and agree on it together before we begin."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Should I buy boxes, bins or containers?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "These supplies can be costly but necessary. We are happy to work with items you may want to purchase or already have. Alternatively we can provide any needed items, agreed with you up front."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is Spacelift insured, certified and confidential?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Absolutely! Spacelift is fully insured and certified, ensuring top-notch quality and peace of mind for all our clients. All of your information is confidential and secure."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does your company offer moving services?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Unfortunately we do not offer physical moving and loading, but we are able to offer packing and unpacking services."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do I need to be home for the Spacelift process?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No, not usually. Depending on the project scope we may need to spend some time together one-on-one sorting through items."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What happens to all the extra stuff I don't want?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "We will take care of all your unwanted & unneeded items for you. DONATIONS: We will donate to organizations that make a difference in our community. REHOMED & REUSED: Your items can have a second chance and be rehomed and reused in a different project. RECYCLING, GARBAGE & HAULING: We are happy to take it away, and any hauling or dump fees are discussed up front so nothing comes as a surprise."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How long does a typical decluttering and space transformation take?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The time required depends on several factors, including the size of the space, the amount of clutter, and scope of work needed. A smaller project like a closet or pantry, can typically be completed in a few hours to a day. A larger space, such as a bedroom or home office, may take one to two days. Whole-home transformations or business spaces may require several days to a week."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "My back yard isn't working for me, is this a space you could help with?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Any space in any style. From inside to out we will work with any space you need."
+                }
+              }
+            ]
           }
         ]
       }
